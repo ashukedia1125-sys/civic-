@@ -206,6 +206,7 @@ const applicationData = {
   "states": ["Delhi", "Maharashtra", "Karnataka", "Tamil Nadu", "West Bengal", "Gujarat", "Rajasthan", "Uttar Pradesh", "Haryana", "Punjab"]
 };
 
+
 // Application State Management
 let currentView = 'home';
 let map = null;

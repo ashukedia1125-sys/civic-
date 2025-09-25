@@ -144,11 +144,13 @@
             align-items: center;
             gap: 1rem;
         }
+        
 
         .brand-flag {
-            font-size: 2.5rem;
+            font-size: 4.5rem;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
             animation: breathe 3s ease-in-out infinite;
+            color: green;
         }
 
         @keyframes breathe {
@@ -321,12 +323,26 @@
             color: white;
             box-shadow: var(--shadow-lg);
         }
+        .hero-btn.primary:hover{
+            color:rgb(17, 17, 17);
+             box-shadow: 1px 1px rgb(24, 5, 227);
+
+        }
 
         .hero-btn.secondary {
             background: linear-gradient(45deg, var(--saffron), var(--deep-saffron));
             color: white;
             box-shadow: var(--shadow-lg);
         }
+        .hero-btn.secondary:hover{
+            color: rgb(18, 18, 19);
+            transform: scalez(+0.1);
+            transition-duration: 0.1s;
+            box-shadow: 1px 1px darkgoldenrod;
+            
+
+        }
+
 
         .hero-btn:hover {
             transform: translateY(-2px);
@@ -380,7 +396,7 @@
         }
 
         .feature-card:hover {
-            transform: translateY(-8px);
+            transform: translateY(-6px);
             box-shadow: var(--shadow-xl);
         }
 
@@ -606,7 +622,7 @@
             box-shadow: var(--shadow-lg);
             transition: var(--transition);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-left: 5px solid;
+            border-left: 4px solid;
             position: relative;
             overflow: hidden;
         }
@@ -630,9 +646,9 @@
 
         .issue-category {
             font-size: 0.875rem;
-            font-weight: 600;
+            font-weight: 400;
             color: var(--text-secondary);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.9rem;
         }
 
         .issue-title {
@@ -650,7 +666,7 @@
         }
 
         .issue-location {
-            font-weight: 600;
+            font-weight: 550;
             color: var(--text-primary);
             margin-bottom: 0.5rem;
         }
@@ -783,12 +799,12 @@
 
         .success-message.show {
             display: block;
-            animation: slideInDown 0.5s ease-out;
+            animation: slideInDown 1s ease-out;
         }
 
         @keyframes slideInDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(-19px); }
+            to { opacity: 0.5; transform: translateY(0); }
         }
 
         /* Dashboard */
@@ -807,22 +823,7 @@
             background-clip: text;
         }
 
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .chart-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            padding: 2rem;
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
+       
         .chart-title {
             font-size: 1.25rem;
             font-weight: 700;
@@ -830,6 +831,13 @@
             margin-bottom: 1.5rem;
             color: var(--text-primary);
         }
+        canvas{
+            width:100%;
+            height:400px;
+            
+        }
+    
+        
 
         /* Admin */
         .admin-header {
@@ -860,7 +868,7 @@
         }
 
         .admin-btn {
-            padding: 0.75rem 1.5rem;
+             padding: 0.75rem 1.5rem;
             border: none;
             border-radius: var(--radius);
             font-weight: 600;
@@ -888,6 +896,7 @@
             cursor: pointer;
             transition: var(--transition);
         }
+        
 
         .update-btn:hover {
             background: var(--primary-dark);
@@ -997,6 +1006,17 @@
         .hover-lift:hover {
             transform: translateY(-2px);
         }
+        
+        .chart-card{
+            width:90%;
+            max-width:1200px;
+            margin:auto;
+        }
+        canvas{
+            width:100%;
+            max-width: 100%;
+            height:400px;
+        }
     </style>
 </head>
 <body>
@@ -1036,7 +1056,7 @@
         <!-- Home View -->
         <div id="homeView" class="view active">
             <div class="hero">
-                <h1>🇮🇳 Welcome to Civic Pulse India</h1>
+                <h1><b>IN</b> Welcome to Civic Pulse India</h1>
                 <p>
                     Join millions of Indians in building better communities through transparent civic engagement. 
                     Report issues, collaborate with authorities, and track progress in real-time across all Indian states.
@@ -1294,20 +1314,20 @@
 
             <div class="charts-grid">
                 <div class="chart-card">
-                    <h3 class="chart-title">Issues by Category</h3>
-                    <canvas id="categoryChart"></canvas>
+                    <h3 class="chart-title"></h3>
+                
                 </div>
                 <div class="chart-card">
-                    <h3 class="chart-title">Issues by Priority Level</h3>
-                    <canvas id="priorityChart"></canvas>
+                    <h3 class="chart-title"></h3>
+                    
                 </div>
                 <div class="chart-card">
-                    <h3 class="chart-title">Monthly Resolution Trends</h3>
-                    <canvas id="trendsChart"></canvas>
+                    <h3 class="chart-title"></h3>
+                    
                 </div>
                 <div class="chart-card">
-                    <h3 class="chart-title">Top States by Issue Volume</h3>
-                    <canvas id="statesChart"></canvas>
+                    <h3 class="chart-title"></h3>
+                    
                 </div>
             </div>
         </div>
