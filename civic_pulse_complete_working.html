@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇮🇳 Civic Pulse India - Complete Working Prototype</title>
+
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Modern CSS Reset */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* CSS Variables - India Flag Colors */
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --deep-saffron: #FF6600;
+            --forest-green: #0D5D05;
+
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --warning: #f97316;
+            --success: #22c55e;
+            --info: #06b6d4;
+
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --bg-glass: rgba(255, 255, 255, 0.1);
+            --bg-header: linear-gradient(90deg, var(--saffron), var(--white), var(--green));
+
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Base Styles */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: var(--transition);
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loading-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--saffron);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--bg-header);
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-flag {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .brand-text h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--deep-saffron), var(--forest-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .brand-text p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem;
+            border-radius: var(--radius-full);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+            color: var(--text-primary);
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow);
+            transform: translateY(-1px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .mobile-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* View System */
+        .view {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-xl);
+            padding: 4rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-btn.primary {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero-btn.secondary {
+            background: linear-gradient(45deg, var(--saffron), var(--deep-saffron));
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .hero-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+        }
+
+        .hero-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Feature Cards */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Map Styles */
+        .map-section {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .map-controls {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .map-controls h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .control-group select,
+        .control-group input {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .control-group select:focus,
+        .control-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .map-container {
+            background: white;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            height: 600px;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 1rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: var(--shadow);
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .stat-card:nth-child(1)::before { background: var(--primary); }
+        .stat-card:nth-child(2)::before { background: var(--danger); }
+        .stat-card:nth-child(3)::before { background: var(--success); }
+        .stat-card:nth-child(4)::before { background: var(--accent); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Issues Grid */
+        .issues-header {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .issues-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .issues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .issue-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 5px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .issue-card.critical { border-left-color: var(--danger); }
+        .issue-card.high { border-left-color: var(--warning); }
+        .issue-card.medium { border-left-color: var(--accent); }
+        .issue-card.low { border-left-color: var(--success); }
+
+        .issue-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .issue-category {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .issue-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .issue-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .issue-location {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .issue-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+            margin-top: 1rem;
+        }
+
+        .issue-stats {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .priority-badge.critical { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .priority-badge.high { background: rgba(249, 115, 22, 0.1); color: var(--warning); }
+        .priority-badge.medium { background: rgba(245, 158, 11, 0.1); color: var(--accent); }
+        .priority-badge.low { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+
+        .status-badge.reported { background: rgba(245, 158, 11, 0.1); color: var(--accent); }
+        .status-badge.under-review { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+        .status-badge.in-progress { background: rgba(37, 99, 235, 0.1); color: var(--primary); }
+        .status-badge.resolved { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+
+        /* Forms */
+        .form-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-description {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--success);
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideInDown 0.5s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Admin */
+        .admin-header {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .admin-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .admin-btn.primary { background: var(--primary); color: white; }
+        .admin-btn.success { background: var(--success); color: white; }
+        .admin-btn.warning { background: var(--warning); color: white; }
+
+        .admin-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .update-btn {
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .update-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .header-content {
+                padding: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .issues-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .map-container {
+                height: 400px;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Leaflet Popup Customization */
+        .leaflet-popup-content-wrapper {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .custom-popup {
+            font-family: 'Inter', sans-serif;
+            max-width: 280px;
+        }
+
+        .popup-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .popup-detail {
+            margin-bottom: 0.25rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .popup-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.3);
+        }
+
+        .popup-stats {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Utilities */
+        .hover-lift {
+            transition: var(--transition);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">🇮🇳</div>
+            <h2>Civic Pulse India</h2>
+            <div class="loading-spinner"></div>
+            <p>Loading application...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="brand">
+                <span class="brand-flag">🇮🇳</span>
+                <div class="brand-text">
+                    <h1>Civic Pulse India</h1>
+                    <p>Empowering Communities Through Digital Engagement</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-view="home">🏠 Home</button>
+                <button class="nav-btn" data-view="map">🗺️ Map</button>
+                <button class="nav-btn" data-view="issues">📋 Issues</button>
+                <button class="nav-btn" data-view="report">📝 Report</button>
+                <button class="nav-btn" data-view="dashboard">📊 Dashboard</button>
+                <button class="nav-btn" data-view="admin">⚙️ Admin</button>
+            </nav>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Home View -->
+        <div id="homeView" class="view active">
+            <div class="hero">
+                <h1>🇮🇳 Welcome to Civic Pulse India</h1>
+                <p>
+                    Join millions of Indians in building better communities through transparent civic engagement. 
+                    Report issues, collaborate with authorities, and track progress in real-time across all Indian states.
+                </p>
+                <div class="hero-buttons">
+                    <button class="hero-btn primary" onclick="switchView('report')">
+                        📝 Report an Issue
+                    </button>
+                    <button class="hero-btn secondary" onclick="switchView('map')">
+                        🗺️ Explore Interactive Map
+                    </button>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card hover-lift">
+                    <span class="feature-icon">🗺️</span>
+                    <h3>Interactive India Map</h3>
+                    <p>Visualize civic issues across all Indian states with accurate coordinates using Leaflet + OpenStreetMap integration.</p>
+                </div>
+                <div class="feature-card hover-lift">
+                    <span class="feature-icon">🤖</span>
+                    <h3>AI-Powered Routing</h3>
+                    <p>Smart issue categorization and automatic routing to appropriate local authorities for faster resolution.</p>
+                </div>
+                <div class="feature-card hover-lift">
+                    <span class="feature-icon">🤝</span>
+                    <h3>Community Collaboration</h3>
+                    <p>Join task forces with citizens, NGOs, and officials to solve problems together through collective action.</p>
+                </div>
+                <div class="feature-card hover-lift">
+                    <span class="feature-icon">🏆</span>
+                    <h3>Gamified Engagement</h3>
+                    <p>Earn badges and climb leaderboards while making your community better through sustained participation.</p>
+                </div>
+                <div class="feature-card hover-lift">
+                    <span class="feature-icon">📊</span>
+                    <h3>Transparent Tracking</h3>
+                    <p>Public feed allows everyone to view, support, and track community issues with real-time status updates.</p>
+                </div>
+                <div class="feature-card hover-lift">
+                    <span class="feature-icon">📱</span>
+                    <h3>Mobile-First Design</h3>
+                    <p>Responsive design with offline capabilities ensures accessibility even in areas with limited connectivity.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map View -->
+        <div id="mapView" class="view">
+            <div class="map-section">
+                <div class="map-controls">
+                    <h3>🎛️ Filter & Search Civic Issues</h3>
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label>🏛️ Select State:</label>
+                            <select id="stateFilter">
+                                <option value="">All States</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="West Bengal">West Bengal</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Haryana">Haryana</option>
+                                <option value="Punjab">Punjab</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>📋 Issue Category:</label>
+                            <select id="categoryFilter">
+                                <option value="">All Categories</option>
+                                <option value="Traffic">🚗 Traffic & Transportation</option>
+                                <option value="Waste">🗑️ Waste Management</option>
+                                <option value="Water">💧 Water Supply</option>
+                                <option value="Infrastructure">🏗️ Infrastructure</option>
+                                <option value="Environment">🌱 Environment</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>⚡ Priority Level:</label>
+                            <select id="priorityFilter">
+                                <option value="">All Priorities</option>
+                                <option value="Critical">🔴 Critical</option>
+                                <option value="High">🟠 High</option>
+                                <option value="Medium">🟡 Medium</option>
+                                <option value="Low">🟢 Low</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>🔍 Search Issues:</label>
+                            <input type="text" id="searchInput" placeholder="Search by title or description...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-container">
+                    <div id="map"></div>
+                    <div class="map-legend">
+                        <div class="legend-title">🏷️ Priority Levels</div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ef4444;"></div>
+                            <span>Critical</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f97316;"></div>
+                            <span>High</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f59e0b;"></div>
+                            <span>Medium</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #22c55e;"></div>
+                            <span>Low</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card hover-lift">
+                        <span class="stat-icon">📊</span>
+                        <div class="stat-number" id="totalIssues">0</div>
+                        <div class="stat-label">Total Issues</div>
+                    </div>
+                    <div class="stat-card hover-lift">
+                        <span class="stat-icon">🚨</span>
+                        <div class="stat-number" id="criticalIssues">0</div>
+                        <div class="stat-label">Critical Issues</div>
+                    </div>
+                    <div class="stat-card hover-lift">
+                        <span class="stat-icon">✅</span>
+                        <div class="stat-number" id="resolvedIssues">0</div>
+                        <div class="stat-label">Resolved Issues</div>
+                    </div>
+                    <div class="stat-card hover-lift">
+                        <span class="stat-icon">🗺️</span>
+                        <div class="stat-number" id="activeStates">0</div>
+                        <div class="stat-label">Active States</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues View -->
+        <div id="issuesView" class="view">
+            <div class="issues-header">
+                <h2>📋 Community Issues Across India</h2>
+                <p>Browse and support civic issues reported by citizens across all Indian states. Click to view details and join the conversation.</p>
+            </div>
+
+            <div class="issues-grid" id="issuesGrid">
+                <!-- Issues will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Report View -->
+        <div id="reportView" class="view">
+            <div class="form-container">
+                <div class="success-message" id="successMessage">
+                    ✅ Issue reported successfully! Your report has been submitted and will be reviewed by local authorities.
+                </div>
+
+                <form id="reportForm">
+                    <h2 class="form-title">📝 Report a Civic Issue</h2>
+                    <p class="form-description">Help make your community better by reporting issues that need attention from local authorities.</p>
+
+                    <div class="form-group">
+                        <label for="issueTitle">Issue Title *</label>
+                        <input type="text" id="issueTitle" required placeholder="Brief description of the issue">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issueDescription">Detailed Description *</label>
+                        <textarea id="issueDescription" required placeholder="Provide detailed information about the issue, its impact, and any relevant context"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issueCategory">Category *</label>
+                        <select id="issueCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Traffic">🚗 Traffic & Transportation</option>
+                            <option value="Waste">🗑️ Waste Management</option>
+                            <option value="Water">💧 Water Supply</option>
+                            <option value="Infrastructure">🏗️ Infrastructure</option>
+                            <option value="Environment">🌱 Environment</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issueState">State *</label>
+                        <select id="issueState" required>
+                            <option value="">Select State</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Punjab">Punjab</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issueCity">City *</label>
+                        <input type="text" id="issueCity" required placeholder="Enter city name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issueLocation">Specific Location</label>
+                        <input type="text" id="issueLocation" placeholder="Street address, landmark, or area name">
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Submit Issue Report
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">📊 Analytics Dashboard</h2>
+                <p>Comprehensive insights into civic engagement and issue resolution across India</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card hover-lift">
+                    <span class="stat-icon">📊</span>
+                    <div class="stat-number">247</div>
+                    <div class="stat-label">Total Reports</div>
+                </div>
+                <div class="stat-card hover-lift">
+                    <span class="stat-icon">⏱️</span>
+                    <div class="stat-number">18</div>
+                    <div class="stat-label">Avg Response Time (hrs)</div>
+                </div>
+                <div class="stat-card hover-lift">
+                    <span class="stat-icon">✅</span>
+                    <div class="stat-number">89%</div>
+                    <div class="stat-label">Resolution Rate</div>
+                </div>
+                <div class="stat-card hover-lift">
+                    <span class="stat-icon">👥</span>
+                    <div class="stat-number">1.2K</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Issues by Category</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Issues by Priority Level</h3>
+                    <canvas id="priorityChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Monthly Resolution Trends</h3>
+                    <canvas id="trendsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Top States by Issue Volume</h3>
+                    <canvas id="statesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="adminView" class="view">
+            <div class="admin-header">
+                <h2 class="admin-title">⚙️ Admin Control Panel</h2>
+                <p>Manage civic issues, user reports, and system configurations from this central dashboard.</p>
+            </div>
+
+            <div class="admin-actions">
+                <button class="admin-btn primary" onclick="exportData()">📤 Export Data</button>
+                <button class="admin-btn success" onclick="generateReport()">📋 Generate Report</button>
+                <button class="admin-btn warning" onclick="systemSettings()">⚙️ System Settings</button>
+            </div>
+
+            <div class="issues-grid" id="adminIssuesGrid">
+                <!-- Admin issues view will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State Management
+        let appState = {
+            currentView: 'home',
+            issues: [],
+            map: null,
+            markers: [],
+            charts: {}
+        };
+
+        // Sample Civic Issues Data with Real Indian Coordinates
+        const sampleIssues = [
+            {
+                id: 1,
+                title: "Traffic Congestion at India Gate",
+                description: "Heavy traffic during peak hours causing major delays for commuters and tourists visiting this iconic landmark.",
+                category: "Traffic",
+                priority: "High",
+                state: "Delhi",
+                city: "New Delhi",
+                coordinates: [28.6129, 77.2295],
+                reportedDate: "2025-09-15",
+                status: "Under Review",
+                reportedBy: "Citizen Reporter",
+                votes: 127,
+                comments: 23
+            },
+            {
+                id: 2,
+                title: "Water Logging in Andheri Subway",
+                description: "Monsoon water accumulation in subway causing severe commuter problems and safety concerns for daily travelers.",
+                category: "Infrastructure",
+                priority: "Critical",
+                state: "Maharashtra",
+                city: "Mumbai",
+                coordinates: [19.1196, 72.8469],
+                reportedDate: "2025-09-16",
+                status: "Reported",
+                reportedBy: "Daily Commuter",
+                votes: 89,
+                comments: 15
+            },
+            {
+                id: 3,
+                title: "Waste Management Issues in Koramangala",
+                description: "Garbage piling up in residential areas affecting hygiene, environment, and quality of life for residents.",
+                category: "Waste",
+                priority: "Medium",
+                state: "Karnataka",
+                city: "Bangalore",
+                coordinates: [12.9352, 77.6245],
+                reportedDate: "2025-09-14",
+                status: "In Progress",
+                reportedBy: "Resident Association",
+                votes: 56,
+                comments: 12
+            },
+            {
+                id: 4,
+                title: "Water Supply Disruption in T. Nagar",
+                description: "Complete water supply failure for 3 consecutive days affecting over 500 families in the commercial district.",
+                category: "Water",
+                priority: "Critical",
+                state: "Tamil Nadu",
+                city: "Chennai",
+                coordinates: [13.0827, 80.2707],
+                reportedDate: "2025-09-17",
+                status: "Reported",
+                reportedBy: "Community Leader",
+                votes: 203,
+                comments: 31
+            },
+            {
+                id: 5,
+                title: "Air Pollution Monitoring Required",
+                description: "Dangerously high pollution levels near industrial area affecting residents' health and requiring immediate action.",
+                category: "Environment",
+                priority: "High",
+                state: "West Bengal",
+                city: "Kolkata",
+                coordinates: [22.5726, 88.3639],
+                reportedDate: "2025-09-13",
+                status: "Under Review",
+                reportedBy: "Environmental Activist",
+                votes: 94,
+                comments: 18
+            },
+            {
+                id: 6,
+                title: "Road Repair Needed on SG Highway",
+                description: "Multiple dangerous potholes causing vehicle damage and creating traffic disruptions on this major highway.",
+                category: "Infrastructure",
+                priority: "Medium",
+                state: "Gujarat",
+                city: "Ahmedabad",
+                coordinates: [23.0225, 72.5714],
+                reportedDate: "2025-09-16",
+                status: "Reported",
+                reportedBy: "Vehicle Owner",
+                votes: 73,
+                comments: 9
+            },
+            {
+                id: 7,
+                title: "Street Light Maintenance in Civil Lines",
+                description: "Non-functional street lights creating safety hazards for pedestrians during night hours in residential area.",
+                category: "Infrastructure",
+                priority: "Low",
+                state: "Rajasthan",
+                city: "Jaipur",
+                coordinates: [26.9124, 75.7873],
+                reportedDate: "2025-09-15",
+                status: "Resolved",
+                reportedBy: "Local Resident",
+                votes: 34,
+                comments: 5
+            },
+            {
+                id: 8,
+                title: "Traffic Signal Malfunction at Hazratganj",
+                description: "Critical traffic signal system failure causing severe congestion and increasing accident risk at busy intersection.",
+                category: "Traffic",
+                priority: "High",
+                state: "Uttar Pradesh",
+                city: "Lucknow",
+                coordinates: [26.8467, 80.9462],
+                reportedDate: "2025-09-17",
+                status: "In Progress",
+                reportedBy: "Traffic Police",
+                votes: 112,
+                comments: 20
+            },
+            {
+                id: 9,
+                title: "Waterlogging in Sector 42",
+                description: "Severe drainage system failure during monsoon season causing daily life disruption for IT professionals.",
+                category: "Infrastructure",
+                priority: "Critical",
+                state: "Haryana",
+                city: "Gurgaon",
+                coordinates: [28.4595, 77.0266],
+                reportedDate: "2025-09-16",
+                status: "Under Review",
+                reportedBy: "IT Professional",
+                votes: 156,
+                comments: 27
+            },
+            {
+                id: 10,
+                title: "Noise Pollution from Construction",
+                description: "Excessive construction noise violating regulations, affecting residents and disrupting school activities.",
+                category: "Environment",
+                priority: "Medium",
+                state: "Punjab",
+                city: "Chandigarh",
+                coordinates: [30.7333, 76.7794],
+                reportedDate: "2025-09-14",
+                status: "Reported",
+                reportedBy: "School Principal",
+                votes: 67,
+                comments: 11
+            }
+        ];
+
+        // Initialize Application with Error Handling
+        function initializeApp() {
+            console.log('🇮🇳 Initializing Civic Pulse India...');
+
+            try {
+                // Hide loading screen after a delay
+                setTimeout(() => {
+                    const loadingScreen = document.getElementById('loadingScreen');
+                    if (loadingScreen) {
+                        loadingScreen.classList.add('hidden');
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                        }, 300);
+                    }
+                }, 1500);
+
+                // Load issues from localStorage or use sample data
+                appState.issues = loadIssuesFromStorage() || [...sampleIssues];
+                saveIssuesToStorage(appState.issues);
+
+                // Initialize navigation
+                initializeNavigation();
+
+                console.log(`✅ Loaded ${appState.issues.length} civic issues`);
+                console.log('🗺️ Ready for interactive mapping with Leaflet + OpenStreetMap');
+
+            } catch (error) {
+                console.error('❌ Initialization Error:', error);
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.innerHTML = '<div class="loading-content"><h2>Error Loading Application</h2><p>Please refresh the page</p></div>';
+                }
+            }
+        }
+
+        // Navigation System
+        function initializeNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const targetView = e.target.dataset.view;
+                    if (targetView) {
+                        switchView(targetView);
+                    }
+                });
+            });
+        }
+
+        function switchView(viewName) {
+            console.log(`🔄 Switching to ${viewName} view`);
+
+            try {
+                // Update navigation
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                const activeBtn = document.querySelector(`[data-view="${viewName}"]`);
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+
+                // Switch views
+                document.querySelectorAll('.view').forEach(view => {
+                    view.classList.remove('active');
+                });
+
+                const targetView = document.getElementById(viewName + 'View');
+                if (targetView) {
+                    targetView.classList.add('active');
+                }
+
+                appState.currentView = viewName;
+
+                // Initialize view-specific content
+                setTimeout(() => {
+                    if (viewName === 'map') {
+                        initializeMap();
+                    } else if (viewName === 'issues') {
+                        renderIssuesView();
+                    } else if (viewName === 'report') {
+                        initializeReportForm();
+                    } else if (viewName === 'dashboard') {
+                        initializeDashboard();
+                    } else if (viewName === 'admin') {
+                        renderAdminView();
+                    }
+                }, 100);
+
+            } catch (error) {
+                console.error(`❌ Error switching to ${viewName}:`, error);
+            }
+        }
+
+        // Map Functionality with Error Handling
+        function initializeMap() {
+            console.log('🗺️ Initializing interactive map...');
+
+            try {
+                // Destroy existing map if it exists
+                if (appState.map) {
+                    appState.map.remove();
+                }
+
+                // Check if Leaflet is loaded
+                if (typeof L === 'undefined') {
+                    throw new Error('Leaflet library not loaded');
+                }
+
+                // Initialize map centered on India
+                appState.map = L.map('map').setView([20.5937, 78.9629], 5);
+
+                // Add OpenStreetMap tiles (Free!)
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors | Civic Pulse India',
+                    maxZoom: 18
+                }).addTo(appState.map);
+
+                // Add India boundary polygon with flag colors
+                const indiaCoordinates = [
+                    [35.5, 68.1], [35.5, 97.4], [6.7, 97.4], [6.7, 68.1], [35.5, 68.1]
+                ];
+
+                L.polygon(indiaCoordinates, {
+                    color: '#FF9933',
+                    weight: 3,
+                    opacity: 0.8,
+                    fillColor: '#138808',
+                    fillOpacity: 0.1,
+                    dashArray: '10, 5'
+                }).addTo(appState.map).bindPopup('🇮🇳 Civic Pulse India Coverage Area');
+
+                // Add issue markers
+                addMarkersToMap(appState.issues);
+                updateMapStats(appState.issues);
+
+                // Initialize map controls
+                initializeMapControls();
+
+                console.log('✅ Map initialized with OpenStreetMap tiles');
+                console.log(`📍 Added ${appState.issues.length} issue markers`);
+
+            } catch (error) {
+                console.error('❌ Map initialization error:', error);
+                const mapContainer = document.getElementById('map');
+                if (mapContainer) {
+                    mapContainer.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;"><p>Map could not be loaded. Please check your internet connection.</p></div>';
+                }
+            }
+        }
+
+        function initializeMapControls() {
+            // Add event listeners for filters
+            const filters = ['stateFilter', 'categoryFilter', 'priorityFilter', 'searchInput'];
+            filters.forEach(filterId => {
+                const element = document.getElementById(filterId);
+                if (element) {
+                    element.addEventListener(filterId === 'searchInput' ? 'input' : 'change', filterMapIssues);
+                }
+            });
+        }
+
+        function addMarkersToMap(issues) {
+            try {
+                // Clear existing markers
+                appState.markers.forEach(marker => {
+                    if (appState.map && marker) {
+                        appState.map.removeLayer(marker);
+                    }
+                });
+                appState.markers = [];
+
+                // Add new markers
+                issues.forEach(issue => {
+                    if (issue.coordinates && issue.coordinates.length === 2) {
+                        const marker = L.marker(issue.coordinates, {
+                            icon: createCustomMarker(issue)
+                        }).addTo(appState.map);
+
+                        marker.bindPopup(createPopupContent(issue));
+                        appState.markers.push(marker);
+                    }
+                });
+
+            } catch (error) {
+                console.error('❌ Error adding markers:', error);
+            }
+        }
+
+        function createCustomMarker(issue) {
+            const colors = {
+                'Critical': '#ef4444',
+                'High': '#f97316',
+                'Medium': '#f59e0b',
+                'Low': '#22c55e'
+            };
+
+            const icons = {
+                'Traffic': '🚗',
+                'Waste': '🗑️',
+                'Water': '💧',
+                'Infrastructure': '🏗️',
+                'Environment': '🌱'
+            };
+
+            const color = colors[issue.priority] || '#6b7280';
+            const icon = icons[issue.category] || '📍';
+
+            return L.divIcon({
+                html: `<div style="
+                    background-color: ${color};
+                    border: 3px solid white;
+                    border-radius: 50%;
+                    width: 32px;
+                    height: 32px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 14px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                ">${icon}</div>`,
+                className: 'custom-marker',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+        }
+
+        function createPopupContent(issue) {
+            return `
+                <div class="custom-popup">
+                    <div class="popup-title">${getCategoryIcon(issue.category)} ${issue.title}</div>
+                    <div class="popup-detail"><strong>📍 Location:</strong> ${issue.city}, ${issue.state}</div>
+                    <div class="popup-detail"><strong>📝 Description:</strong> ${issue.description}</div>
+                    <div class="popup-detail"><strong>📅 Reported:</strong> ${issue.reportedDate}</div>
+                    <div class="popup-detail"><strong>👤 Reporter:</strong> ${issue.reportedBy}</div>
+                    <div class="popup-meta">
+                        <span class="badge priority-badge ${issue.priority.toLowerCase()}">${issue.priority}</span>
+                        <span class="badge status-badge ${issue.status.toLowerCase().replace(' ', '-')}">${issue.status}</span>
+                    </div>
+                    <div class="popup-stats">👍 ${issue.votes} votes • 💬 ${issue.comments} comments</div>
+                </div>
+            `;
+        }
+
+        function filterMapIssues() {
+            try {
+                const stateFilter = document.getElementById('stateFilter')?.value || '';
+                const categoryFilter = document.getElementById('categoryFilter')?.value || '';
+                const priorityFilter = document.getElementById('priorityFilter')?.value || '';
+                const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+
+                const filteredIssues = appState.issues.filter(issue => {
+                    return (!stateFilter || issue.state === stateFilter) &&
+                           (!categoryFilter || issue.category === categoryFilter) &&
+                           (!priorityFilter || issue.priority === priorityFilter) &&
+                           (!searchTerm || issue.title.toLowerCase().includes(searchTerm) || 
+                            issue.description.toLowerCase().includes(searchTerm));
+                });
+
+                addMarkersToMap(filteredIssues);
+                updateMapStats(filteredIssues);
+
+                console.log(`🔍 Filtered to ${filteredIssues.length} issues`);
+
+            } catch (error) {
+                console.error('❌ Error filtering issues:', error);
+            }
+        }
+
+        function updateMapStats(issues) {
+            try {
+                const stats = {
+                    total: issues.length,
+                    critical: issues.filter(i => i.priority === 'Critical').length,
+                    resolved: issues.filter(i => i.status === 'Resolved').length,
+                    states: new Set(issues.map(i => i.state)).size
+                };
+
+                const totalEl = document.getElementById('totalIssues');
+                const criticalEl = document.getElementById('criticalIssues');
+                const resolvedEl = document.getElementById('resolvedIssues');
+                const statesEl = document.getElementById('activeStates');
+
+                if (totalEl) totalEl.textContent = stats.total;
+                if (criticalEl) criticalEl.textContent = stats.critical;
+                if (resolvedEl) resolvedEl.textContent = stats.resolved;
+                if (statesEl) statesEl.textContent = stats.states;
+
+            } catch (error) {
+                console.error('❌ Error updating stats:', error);
+            }
+        }
+
+        // Issues View
+        function renderIssuesView() {
+            console.log('📋 Rendering issues view...');
+
+            try {
+                const issuesGrid = document.getElementById('issuesGrid');
+                if (!issuesGrid) return;
+
+                issuesGrid.innerHTML = '';
+
+                appState.issues.forEach(issue => {
+                    const issueCard = document.createElement('div');
+                    issueCard.className = `issue-card ${issue.priority.toLowerCase()} hover-lift`;
+                    issueCard.innerHTML = `
+                        <div class="issue-header">
+                            <div>
+                                <div class="issue-category">${getCategoryIcon(issue.category)} ${issue.category}</div>
+                                <h3 class="issue-title">${issue.title}</h3>
+                            </div>
+                            <span class="badge priority-badge ${issue.priority.toLowerCase()}">${issue.priority}</span>
+                        </div>
+                        <p class="issue-description">${issue.description}</p>
+                        <div class="issue-location">📍 ${issue.city}, ${issue.state}</div>
+                        <div class="issue-meta">
+                            <div class="issue-stats">
+                                <small>Reported by ${issue.reportedBy} on ${issue.reportedDate}</small><br>
+                                <small>👍 ${issue.votes} votes • 💬 ${issue.comments} comments</small>
+                            </div>
+                            <span class="badge status-badge ${issue.status.toLowerCase().replace(' ', '-')}">${issue.status}</span>
+                        </div>
+                    `;
+                    issuesGrid.appendChild(issueCard);
+                });
+
+                console.log(`✅ Rendered ${appState.issues.length} issue cards`);
+
+            } catch (error) {
+                console.error('❌ Error rendering issues:', error);
+            }
+        }
+
+        // Report Form
+        function initializeReportForm() {
+            console.log('📝 Initializing report form...');
+
+            try {
+                const form = document.getElementById('reportForm');
+                if (form && !form.hasEventListener) {
+                    form.addEventListener('submit', handleReportSubmission);
+                    form.hasEventListener = true;
+                }
+            } catch (error) {
+                console.error('❌ Error initializing form:', error);
+            }
+        }
+
+        function handleReportSubmission(e) {
+            e.preventDefault();
+            console.log('📤 Submitting new issue report...');
+
+            try {
+                const newIssue = {
+                    id: Date.now(),
+                    title: document.getElementById('issueTitle').value,
+                    description: document.getElementById('issueDescription').value,
+                    category: document.getElementById('issueCategory').value,
+                    state: document.getElementById('issueState').value,
+                    city: document.getElementById('issueCity').value,
+                    priority: 'Medium',
+                    status: 'Reported',
+                    reportedDate: new Date().toISOString().split('T')[0],
+                    reportedBy: 'Anonymous User',
+                    coordinates: getRandomCoordinatesForState(document.getElementById('issueState').value),
+                    votes: 1,
+                    comments: 0
+                };
+
+                // Add to issues array and save
+                appState.issues.push(newIssue);
+                saveIssuesToStorage(appState.issues);
+
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                if (successMessage) {
+                    successMessage.classList.add('show');
+                    setTimeout(() => {
+                        successMessage.classList.remove('show');
+                    }, 5000);
+                }
+
+                // Reset form
+                e.target.reset();
+
+                console.log(`✅ New issue #${newIssue.id} reported successfully`);
+
+            } catch (error) {
+                console.error('❌ Error submitting form:', error);
+                alert('Error submitting form. Please try again.');
+            }
+        }
+
+        function getRandomCoordinatesForState(state) {
+            const stateCoordinates = {
+                'Delhi': [28.6139, 77.2090],
+                'Maharashtra': [19.7515, 75.7139],
+                'Karnataka': [15.3173, 75.7139],
+                'Tamil Nadu': [11.1271, 78.6569],
+                'West Bengal': [22.9868, 87.8550],
+                'Gujarat': [23.0225, 72.5714],
+                'Rajasthan': [27.0238, 74.2179],
+                'Uttar Pradesh': [26.8467, 80.9462],
+                'Haryana': [29.0588, 76.0856],
+                'Punjab': [31.1471, 75.3412]
+            };
+
+            const baseCoord = stateCoordinates[state] || [20.5937, 78.9629];
+            return [
+                baseCoord[0] + (Math.random() - 0.5) * 0.5,
+                baseCoord[1] + (Math.random() - 0.5) * 0.5
+            ];
+        }
+
+        // Dashboard with Error Handling
+        function initializeDashboard() {
+            console.log('📊 Initializing analytics dashboard...');
+
+            try {
+                // Check if Chart.js is loaded
+                if (typeof Chart === 'undefined') {
+                    console.warn('Chart.js not loaded, skipping charts');
+                    return;
+                }
+
+                // Destroy existing charts
+                Object.values(appState.charts).forEach(chart => {
+                    if (chart && typeof chart.destroy === 'function') {
+                        chart.destroy();
+                    }
+                });
+
+                setTimeout(() => {
+                    createCategoryChart();
+                    createPriorityChart();
+                    createTrendsChart();
+                    createStatesChart();
+                }, 100);
+
+            } catch (error) {
+                console.error('❌ Error initializing dashboard:', error);
+            }
+        }
+
+        function createCategoryChart() {
+            try {
+                const ctx = document.getElementById('categoryChart');
+                if (!ctx) return;
+
+                const categoryStats = getCategoryStats();
+                appState.charts.category = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(categoryStats),
+                        datasets: [{
+                            data: Object.values(categoryStats),
+                            backgroundColor: [
+                                '#ef4444', '#f97316', '#f59e0b', '#22c55e', '#3b82f6'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('❌ Error creating category chart:', error);
+            }
+        }
+
+        function createPriorityChart() {
+            try {
+                const ctx = document.getElementById('priorityChart');
+                if (!ctx) return;
+
+                const priorityStats = getPriorityStats();
+                appState.charts.priority = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(priorityStats),
+                        datasets: [{
+                            label: 'Number of Issues',
+                            data: Object.values(priorityStats),
+                            backgroundColor: [
+                                '#ef4444', '#f97316', '#f59e0b', '#22c55e'
+                            ],
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('❌ Error creating priority chart:', error);
+            }
+        }
+
+        function createTrendsChart() {
+            try {
+                const ctx = document.getElementById('trendsChart');
+                if (!ctx) return;
+
+                appState.charts.trends = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+                        datasets: [{
+                            label: 'Issues Reported',
+                            data: [12, 19, 15, 25, 22, 18, 28, 35, 24],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#2563eb',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('❌ Error creating trends chart:', error);
+            }
+        }
+
+        function createStatesChart() {
+            try {
+                const ctx = document.getElementById('statesChart');
+                if (!ctx) return;
+
+                const stateStats = getStateStats();
+                appState.charts.states = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(stateStats),
+                        datasets: [{
+                            label: 'Issues Count',
+                            data: Object.values(stateStats),
+                            backgroundColor: '#10b981',
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('❌ Error creating states chart:', error);
+            }
+        }
+
+        // Admin View
+        function renderAdminView() {
+            console.log('⚙️ Rendering admin view...');
+
+            try {
+                const adminGrid = document.getElementById('adminIssuesGrid');
+                if (!adminGrid) return;
+
+                adminGrid.innerHTML = '';
+
+                appState.issues.forEach(issue => {
+                    const adminCard = document.createElement('div');
+                    adminCard.className = `issue-card ${issue.priority.toLowerCase()} hover-lift`;
+                    adminCard.innerHTML = `
+                        <div class="issue-header">
+                            <div>
+                                <div class="issue-category">${getCategoryIcon(issue.category)} ${issue.category}</div>
+                                <h3 class="issue-title">${issue.title}</h3>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <span class="badge priority-badge ${issue.priority.toLowerCase()}">${issue.priority}</span>
+                                <span class="badge status-badge ${issue.status.toLowerCase().replace(' ', '-')}">${issue.status}</span>
+                            </div>
+                        </div>
+                        <p class="issue-description">${issue.description}</p>
+                        <div class="issue-location">📍 ${issue.city}, ${issue.state}</div>
+                        <div class="issue-meta">
+                            <div class="issue-stats">
+                                <small>ID: ${issue.id} • Reported: ${issue.reportedDate}</small><br>
+                                <small>👍 ${issue.votes} votes • 💬 ${issue.comments} comments</small>
+                            </div>
+                            <button class="update-btn" onclick="updateIssueStatus(${issue.id})">Update Status</button>
+                        </div>
+                    `;
+                    adminGrid.appendChild(adminCard);
+                });
+
+                console.log(`✅ Rendered ${appState.issues.length} issues for admin management`);
+
+            } catch (error) {
+                console.error('❌ Error rendering admin view:', error);
+            }
+        }
+
+        // Utility Functions
+        function getCategoryIcon(category) {
+            const icons = {
+                'Traffic': '🚗',
+                'Waste': '🗑️',
+                'Water': '💧',
+                'Infrastructure': '🏗️',
+                'Environment': '🌱'
+            };
+            return icons[category] || '📍';
+        }
+
+        function getCategoryStats() {
+            const stats = {};
+            appState.issues.forEach(issue => {
+                stats[issue.category] = (stats[issue.category] || 0) + 1;
+            });
+            return stats;
+        }
+
+        function getPriorityStats() {
+            const stats = {};
+            appState.issues.forEach(issue => {
+                stats[issue.priority] = (stats[issue.priority] || 0) + 1;
+            });
+            return stats;
+        }
+
+        function getStateStats() {
+            const stats = {};
+            appState.issues.forEach(issue => {
+                stats[issue.state] = (stats[issue.state] || 0) + 1;
+            });
+
+            // Return top 5 states
+            return Object.entries(stats)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5)
+                .reduce((obj, [key, val]) => ({ ...obj, [key]: val }), {});
+        }
+
+        // Data Persistence
+        function saveIssuesToStorage(issues) {
+            try {
+                localStorage.setItem('civicPulseIssues', JSON.stringify(issues));
+            } catch (e) {
+                console.warn('Could not save to localStorage:', e);
+            }
+        }
+
+        function loadIssuesFromStorage() {
+            try {
+                const stored = localStorage.getItem('civicPulseIssues');
+                return stored ? JSON.parse(stored) : null;
+            } catch (e) {
+                console.warn('Could not load from localStorage:', e);
+                return null;
+            }
+        }
+
+        // Admin Functions
+        function updateIssueStatus(issueId) {
+            try {
+                const issue = appState.issues.find(i => i.id === issueId);
+                if (issue) {
+                    const statuses = ['Reported', 'Under Review', 'In Progress', 'Resolved'];
+                    const currentIndex = statuses.indexOf(issue.status);
+                    const nextIndex = (currentIndex + 1) % statuses.length;
+                    issue.status = statuses[nextIndex];
+
+                    saveIssuesToStorage(appState.issues);
+                    renderAdminView();
+
+                    console.log(`✅ Issue #${issueId} status updated to: ${issue.status}`);
+                    alert(`Issue status updated to: ${issue.status}`);
+                }
+            } catch (error) {
+                console.error('❌ Error updating status:', error);
+            }
+        }
+
+        function exportData() {
+            try {
+                const dataStr = JSON.stringify(appState.issues, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `civic-pulse-data-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+
+                console.log('📤 Data exported successfully');
+                alert('Data exported successfully!');
+            } catch (error) {
+                console.error('❌ Export error:', error);
+                alert('Error exporting data');
+            }
+        }
+
+        function generateReport() {
+            alert('📋 Generating comprehensive analytics report... This feature would create a detailed PDF with insights and recommendations.');
+        }
+
+        function systemSettings() {
+            alert('⚙️ System settings would allow configuration of notifications, user permissions, and platform parameters.');
+        }
+
+        function toggleMobileMenu() {
+            console.log('📱 Mobile menu toggle');
+            // Mobile menu implementation would go here
+        }
+
+        // Global function declarations for onclick handlers
+        window.switchView = switchView;
+        window.updateIssueStatus = updateIssueStatus;
+        window.exportData = exportData;
+        window.generateReport = generateReport;
+        window.systemSettings = systemSettings;
+        window.toggleMobileMenu = toggleMobileMenu;
+
+        // Initialize application when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Civic Pulse India - Starting Application...');
+            initializeApp();
+            console.log('✅ Application initialized successfully!');
+            console.log('🌟 Ready for SIH 2025 demonstration');
+        });
+
+        // Error handling
+        window.addEventListener('error', function(e) {
+            console.error('❌ Global Error:', e.error);
+        });
+
+        // Unhandled promise rejections
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('❌ Unhandled Promise Rejection:', e.reason);
+        });
+    </script>
+</body>
+</html>

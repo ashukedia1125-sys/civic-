@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇮🇳 Civic Pulse India - Empowering Communities Through Digital Engagement</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <!-- Floating Header with Premium Glassmorphism -->
+    <header class="floating-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="animated-flag">🇮🇳</div>
+                    <div class="brand-info">
+                        <h1 class="brand-name">Civic Pulse India</h1>
+                        <p class="brand-tagline">Empowering Communities Through Digital Engagement</p>
+                    </div>
+                </div>
+                
+                <nav class="premium-nav">
+                    <div class="nav-indicator"></div>
+                    <button class="nav-btn active" data-view="home">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-text">Home</span>
+                    </button>
+                    <button class="nav-btn" data-view="map">
+                        <span class="nav-icon">🗺️</span>
+                        <span class="nav-text">Interactive Map</span>
+                    </button>
+                    <button class="nav-btn" data-view="issues">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-text">Issues Feed</span>
+                    </button>
+                    <button class="nav-btn" data-view="report">
+                        <span class="nav-icon">📝</span>
+                        <span class="nav-text">Report Issue</span>
+                    </button>
+                    <button class="nav-btn" data-view="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Analytics</span>
+                    </button>
+                    <button class="nav-btn" data-view="admin">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">Admin</span>
+                    </button>
+                </nav>
+                
+                <button class="mobile-menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Enhanced Mobile Navigation -->
+    <nav class="mobile-nav-overlay hidden">
+        <div class="mobile-nav-content">
+            <button class="nav-btn active" data-view="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">Home</span>
+            </button>
+            <button class="nav-btn" data-view="map">
+                <span class="nav-icon">🗺️</span>
+                <span class="nav-text">Interactive Map</span>
+            </button>
+            <button class="nav-btn" data-view="issues">
+                <span class="nav-icon">📋</span>
+                <span class="nav-text">Issues Feed</span>
+            </button>
+            <button class="nav-btn" data-view="report">
+                <span class="nav-icon">📝</span>
+                <span class="nav-text">Report Issue</span>
+            </button>
+            <button class="nav-btn" data-view="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Analytics</span>
+            </button>
+            <button class="nav-btn" data-view="admin">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Admin Panel</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-container">
+        <!-- Enhanced Home View -->
+        <section id="home-view" class="view active">
+            <div class="cinematic-hero">
+                <div class="hero-background"></div>
+                <div class="hero-particles"></div>
+                <div class="container">
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <span class="badge-icon">🏆</span>
+                            <span class="badge-text">SIH 2025 Innovation</span>
+                        </div>
+                        <h1 class="hero-title">
+                            <span class="title-line">Transforming India</span>
+                            <span class="title-line gradient-text">Through Civic Engagement</span>
+                        </h1>
+                        <p class="hero-subtitle">Report issues, track solutions, and build stronger communities across India with our AI-powered civic platform</p>
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="hero-total-issues">10</span>
+                                <span class="stat-label">Issues Reported</span>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="hero-resolved-issues">1</span>
+                                <span class="stat-label">Solutions Delivered</span>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="hero-active-states">10</span>
+                                <span class="stat-label">States Covered</span>
+                            </div>
+                        </div>
+                        <div class="magnetic-buttons">
+                            <button class="magnetic-btn primary" data-action="explore-map">
+                                <span class="btn-content">
+                                    <span class="btn-icon">🗺️</span>
+                                    <span class="btn-text">Explore Interactive Map</span>
+                                </span>
+                                <div class="btn-glow"></div>
+                            </button>
+                            <button class="magnetic-btn secondary" data-action="report-issue">
+                                <span class="btn-content">
+                                    <span class="btn-icon">📝</span>
+                                    <span class="btn-text">Report New Issue</span>
+                                </span>
+                                <div class="btn-glow"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features-section">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-badge">✨ Features</span>
+                        <h2 class="section-title">Revolutionizing Civic Participation</h2>
+                        <p class="section-subtitle">Discover how our platform transforms the way citizens engage with governance across India</p>
+                    </div>
+                    
+                    <div class="premium-features-grid">
+                        <div class="feature-card stagger-item">
+                            <div class="feature-background"></div>
+                            <div class="feature-icon-wrapper">
+                                <div class="feature-icon">🗺️</div>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h3 class="feature-title">Interactive India Map</h3>
+                            <p class="feature-description">Visualize civic issues across India with our advanced Leaflet-powered mapping system featuring real-time data visualization and priority-based markers</p>
+                            <div class="feature-highlight"></div>
+                        </div>
+                        
+                        <div class="feature-card stagger-item">
+                            <div class="feature-background"></div>
+                            <div class="feature-icon-wrapper">
+                                <div class="feature-icon">🤖</div>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h3 class="feature-title">AI-Powered Issue Routing</h3>
+                            <p class="feature-description">Smart categorization, priority assignment, and routing using advanced machine learning algorithms for efficient civic issue management</p>
+                            <div class="feature-highlight"></div>
+                        </div>
+                        
+                        <div class="feature-card stagger-item">
+                            <div class="feature-background"></div>
+                            <div class="feature-icon-wrapper">
+                                <div class="feature-icon">🤝</div>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h3 class="feature-title">Community Collaboration</h3>
+                            <p class="feature-description">Connect with neighbors and collaborate on local issues with built-in voting, commenting, and community engagement tools</p>
+                            <div class="feature-highlight"></div>
+                        </div>
+                        
+                        <div class="feature-card stagger-item">
+                            <div class="feature-background"></div>
+                            <div class="feature-icon-wrapper">
+                                <div class="feature-icon">🏆</div>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h3 class="feature-title">Gamified Civic Engagement</h3>
+                            <p class="feature-description">Earn points, badges, and recognition for community contributions through our comprehensive civic engagement reward system</p>
+                            <div class="feature-highlight"></div>
+                        </div>
+                        
+                        <div class="feature-card stagger-item">
+                            <div class="feature-background"></div>
+                            <div class="feature-icon-wrapper">
+                                <div class="feature-icon">📊</div>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h3 class="feature-title">Transparent Issue Tracking</h3>
+                            <p class="feature-description">Real-time tracking of issue resolution with comprehensive analytics, progress monitoring, and transparent status updates</p>
+                            <div class="feature-highlight"></div>
+                        </div>
+                        
+                        <div class="feature-card stagger-item">
+                            <div class="feature-background"></div>
+                            <div class="feature-icon-wrapper">
+                                <div class="feature-icon">📱</div>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h3 class="feature-title">Mobile-First Design</h3>
+                            <p class="feature-description">Fully optimized for smartphones and tablets with touch gestures, responsive design, and seamless mobile experience</p>
+                            <div class="feature-highlight"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Map View -->
+        <section id="map-view" class="view">
+            <div class="premium-page-header">
+                <div class="container">
+                    <div class="page-title-section">
+                        <h2 class="page-title">Interactive Civic Issues Map</h2>
+                        <p class="page-subtitle">Explore real-time civic issues across India with advanced filtering and geographic visualization</p>
+                    </div>
+                    
+                    <div class="premium-stats-grid">
+                        <div class="glass-stat-card">
+                            <div class="stat-icon">📊</div>
+                            <span class="stat-number" id="total-issues">10</span>
+                            <span class="stat-label">Total Issues</span>
+                            <div class="stat-trend">
+                                <span class="trend-icon">📈</span>
+                                <span class="trend-text">+12%</span>
+                            </div>
+                        </div>
+                        <div class="glass-stat-card critical">
+                            <div class="stat-icon">⚡</div>
+                            <span class="stat-number" id="critical-issues">3</span>
+                            <span class="stat-label">Critical Issues</span>
+                            <div class="stat-trend">
+                                <span class="trend-icon">🔥</span>
+                                <span class="trend-text">Urgent</span>
+                            </div>
+                        </div>
+                        <div class="glass-stat-card success">
+                            <div class="stat-icon">✅</div>
+                            <span class="stat-number" id="resolved-issues">1</span>
+                            <span class="stat-label">Resolved</span>
+                            <div class="stat-trend">
+                                <span class="trend-icon">🎉</span>
+                                <span class="trend-text">+8%</span>
+                            </div>
+                        </div>
+                        <div class="glass-stat-card">
+                            <div class="stat-icon">🌏</div>
+                            <span class="stat-number" id="active-states">10</span>
+                            <span class="stat-label">Active States</span>
+                            <div class="stat-trend">
+                                <span class="trend-icon">📍</span>
+                                <span class="trend-text">National</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="advanced-map-controls">
+                <div class="container">
+                    <div class="filter-chips-container">
+                        <div class="chip-group">
+                            <span class="chip-label">State:</span>
+                            <select id="state-filter" class="premium-select">
+                                <option value="">All States</option>
+                            </select>
+                        </div>
+                        <div class="chip-group">
+                            <span class="chip-label">Category:</span>
+                            <select id="category-filter" class="premium-select">
+                                <option value="">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="chip-group">
+                            <span class="chip-label">Priority:</span>
+                            <select id="priority-filter" class="premium-select">
+                                <option value="">All Priorities</option>
+                            </select>
+                        </div>
+                        <div class="search-wrapper">
+                            <input type="text" id="search-filter" class="premium-search" placeholder="Search issues, locations...">
+                            <div class="search-icon">🔍</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="premium-map-container">
+                <div id="map" class="enhanced-map"></div>
+                <div class="map-legend">
+                    <h4>Priority Legend</h4>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #dc2626;"></div>
+                        <span>Critical Priority</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f59e0b;"></div>
+                        <span>High Priority</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #eab308;"></div>
+                        <span>Medium Priority</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #10b981;"></div>
+                        <span>Low Priority</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Issues Feed View -->
+        <section id="issues-view" class="view">
+            <div class="premium-page-header">
+                <div class="container">
+                    <div class="page-title-section">
+                        <h2 class="page-title">Civic Issues Feed</h2>
+                        <p class="page-subtitle">Browse and engage with community issues across India with advanced filtering and sorting</p>
+                    </div>
+                    
+                    <div class="advanced-controls">
+                        <div class="sort-group">
+                            <select id="sort-by" class="premium-select">
+                                <option value="date">Sort by Date</option>
+                                <option value="votes">Sort by Popularity</option>
+                                <option value="priority">Sort by Priority</option>
+                                <option value="urgency">Sort by Urgency</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="issues-category-filter" class="premium-select">
+                                <option value="">All Categories</option>
+                            </select>
+                            <select id="issues-status-filter" class="premium-select">
+                                <option value="">All Statuses</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div id="issues-grid" class="premium-issues-grid"></div>
+            </div>
+        </section>
+
+        <!-- Enhanced Report Issue View -->
+        <section id="report-view" class="view">
+            <div class="premium-page-header">
+                <div class="container">
+                    <div class="page-title-section">
+                        <h2 class="page-title">Report New Issue</h2>
+                        <p class="page-subtitle">Help improve your community by reporting issues that need attention from local authorities</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div class="multi-step-form-container">
+                    <div class="form-progress-bar">
+                        <div class="progress-step active">
+                            <div class="step-number">1</div>
+                            <span class="step-label">Issue Details</span>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step">
+                            <div class="step-number">2</div>
+                            <span class="step-label">Location & Category</span>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step">
+                            <div class="step-number">3</div>
+                            <span class="step-label">Review & Submit</span>
+                        </div>
+                    </div>
+                    
+                    <form id="report-form" class="premium-form">
+                        <div class="form-step active" data-step="1">
+                            <div class="form-section">
+                                <h3 class="section-title">Describe the Issue</h3>
+                                <div class="form-group">
+                                    <label for="issue-title" class="premium-label">Issue Title *</label>
+                                    <input type="text" id="issue-title" class="premium-input" placeholder="Brief, descriptive title for the issue" required>
+                                    <div class="input-feedback"></div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="issue-description" class="premium-label">Detailed Description *</label>
+                                    <textarea id="issue-description" class="premium-textarea" rows="4" placeholder="Provide detailed information about the issue, its impact, and urgency" required></textarea>
+                                    <div class="input-feedback"></div>
+                                    <div class="character-count">0 / 500</div>
+                                </div>
+                                
+                                <div class="form-navigation">
+                                    <button type="button" class="btn-next magnetic-btn primary">
+                                        <span class="btn-content">
+                                            <span class="btn-text">Next: Location & Category</span>
+                                            <span class="btn-icon">→</span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-step" data-step="2">
+                            <div class="form-section">
+                                <h3 class="section-title">Location & Categorization</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="issue-category" class="premium-label">Category *</label>
+                                        <select id="issue-category" class="premium-select" required>
+                                            <option value="">Select Category</option>
+                                        </select>
+                                        <div class="input-feedback"></div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="issue-priority" class="premium-label">Priority Level *</label>
+                                        <select id="issue-priority" class="premium-select" required>
+                                            <option value="">Select Priority</option>
+                                        </select>
+                                        <div class="input-feedback"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="issue-state" class="premium-label">State *</label>
+                                        <select id="issue-state" class="premium-select" required>
+                                            <option value="">Select State</option>
+                                        </select>
+                                        <div class="input-feedback"></div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="issue-city" class="premium-label">City *</label>
+                                        <input type="text" id="issue-city" class="premium-input" placeholder="Enter city name" required>
+                                        <div class="input-feedback"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="issue-location" class="premium-label">Specific Location (Optional)</label>
+                                    <input type="text" id="issue-location" class="premium-input" placeholder="e.g., Near Metro Station, Park Road, Building Name">
+                                </div>
+                                
+                                <div class="form-navigation">
+                                    <button type="button" class="btn-prev magnetic-btn secondary">
+                                        <span class="btn-content">
+                                            <span class="btn-icon">←</span>
+                                            <span class="btn-text">Previous</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="btn-next magnetic-btn primary">
+                                        <span class="btn-content">
+                                            <span class="btn-text">Next: Review</span>
+                                            <span class="btn-icon">→</span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-step" data-step="3">
+                            <div class="form-section">
+                                <h3 class="section-title">Review & Submit</h3>
+                                
+                                <div class="form-group">
+                                    <label for="reporter-name" class="premium-label">Your Name *</label>
+                                    <input type="text" id="reporter-name" class="premium-input" placeholder="Enter your full name" required>
+                                    <div class="input-feedback"></div>
+                                </div>
+                                
+                                <div class="review-summary">
+                                    <h4>Issue Summary</h4>
+                                    <div class="summary-content">
+                                        <div class="summary-item">
+                                            <strong>Title:</strong> <span id="review-title">-</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <strong>Category:</strong> <span id="review-category">-</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <strong>Priority:</strong> <span id="review-priority">-</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <strong>Location:</strong> <span id="review-location">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-navigation">
+                                    <button type="button" class="btn-prev magnetic-btn secondary">
+                                        <span class="btn-content">
+                                            <span class="btn-icon">←</span>
+                                            <span class="btn-text">Previous</span>
+                                        </span>
+                                    </button>
+                                    <button type="submit" class="btn-submit magnetic-btn primary">
+                                        <span class="btn-content">
+                                            <span class="btn-icon">📝</span>
+                                            <span class="btn-text">Submit Issue Report</span>
+                                        </span>
+                                        <div class="btn-glow"></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Analytics Dashboard -->
+        <section id="dashboard-view" class="view">
+            <div class="premium-page-header">
+                <div class="container">
+                    <div class="page-title-section">
+                        <h2 class="page-title">Analytics Dashboard</h2>
+                        <p class="page-subtitle">Comprehensive insights into civic engagement and issue resolution across India</p>
+                    </div>
+                    
+                    <div class="dashboard-kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon">📊</div>
+                            <div class="kpi-content">
+                                <span class="kpi-number" id="dashboard-total-issues">10</span>
+                                <span class="kpi-label">Total Issues</span>
+                                <div class="kpi-trend positive">
+                                    <span class="trend-arrow">↗</span>
+                                    <span class="trend-value">+15%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-sparkline"></div>
+                        </div>
+                        
+                        <div class="kpi-card critical">
+                            <div class="kpi-icon">⚡</div>
+                            <div class="kpi-content">
+                                <span class="kpi-number" id="dashboard-critical-issues">3</span>
+                                <span class="kpi-label">Critical Issues</span>
+                                <div class="kpi-trend negative">
+                                    <span class="trend-arrow">↘</span>
+                                    <span class="trend-value">-8%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-sparkline critical"></div>
+                        </div>
+                        
+                        <div class="kpi-card success">
+                            <div class="kpi-icon">✅</div>
+                            <div class="kpi-content">
+                                <span class="kpi-number" id="dashboard-resolved-issues">1</span>
+                                <span class="kpi-label">Resolved Issues</span>
+                                <div class="kpi-trend positive">
+                                    <span class="trend-arrow">↗</span>
+                                    <span class="trend-value">+22%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-sparkline success"></div>
+                        </div>
+                        
+                        <div class="kpi-card">
+                            <div class="kpi-icon">📈</div>
+                            <div class="kpi-content">
+                                <span class="kpi-number" id="dashboard-resolution-rate">10%</span>
+                                <span class="kpi-label">Resolution Rate</span>
+                                <div class="kpi-trend positive">
+                                    <span class="trend-arrow">↗</span>
+                                    <span class="trend-value">+5%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-sparkline"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div class="premium-charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Issues by Category</h3>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn">📊</button>
+                                <button class="chart-action-btn">💾</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Priority Distribution</h3>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn">📊</button>
+                                <button class="chart-action-btn">💾</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="priority-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Top States by Issues</h3>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn">📊</button>
+                                <button class="chart-action-btn">💾</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="states-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Resolution Status</h3>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn">📊</button>
+                                <button class="chart-action-btn">💾</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="status-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Admin Panel -->
+        <section id="admin-view" class="view">
+            <div class="premium-page-header">
+                <div class="container">
+                    <div class="page-title-section">
+                        <h2 class="page-title">Administrative Panel</h2>
+                        <p class="page-subtitle">Comprehensive issue management and system administration tools</p>
+                    </div>
+                    
+                    <div class="admin-actions-bar">
+                        <button class="admin-action-btn primary" id="export-data">
+                            <span class="btn-icon">📊</span>
+                            <span class="btn-text">Export Data</span>
+                        </button>
+                        <button class="admin-action-btn secondary" id="refresh-data">
+                            <span class="btn-icon">🔄</span>
+                            <span class="btn-text">Refresh Data</span>
+                        </button>
+                        <button class="admin-action-btn secondary" id="bulk-actions">
+                            <span class="btn-icon">⚡</span>
+                            <span class="btn-text">Bulk Actions</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div class="premium-table-container">
+                    <div class="table-header">
+                        <h3>Issue Management</h3>
+                        <div class="table-search">
+                            <input type="text" placeholder="Search issues..." class="table-search-input">
+                            <div class="search-icon">🔍</div>
+                        </div>
+                    </div>
+                    
+                    <div class="responsive-table-wrapper">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" class="select-all"></th>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Location</th>
+                                    <th>Engagement</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Premium Success Modal -->
+    <div id="success-modal" class="premium-modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-container">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="success-icon">✅</div>
+                    <h3 class="modal-title">Success!</h3>
+                    <button class="modal-close">×</button>
+                </div>
+                <div class="modal-body">
+                    <p id="success-message">Operation completed successfully!</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn primary" onclick="document.getElementById('success-modal').classList.add('hidden')">
+                        <span class="btn-text">Continue</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts - Load CDNs with proper error handling -->
+    <script>
+        // CDN Error Handling - Ensure resources load properly
+        function loadScriptWithFallback(src, callback, fallback) {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = callback;
+            script.onerror = fallback || function() { 
+                console.warn('Failed to load:', src);
+            };
+            document.head.appendChild(script);
+        }
+        
+        // Load Leaflet
+        loadScriptWithFallback('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', function() {
+            console.log('✅ Leaflet loaded successfully');
+        });
+        
+        // Load Chart.js
+        loadScriptWithFallback('https://cdn.jsdelivr.net/npm/chart.js', function() {
+            console.log('✅ Chart.js loaded successfully');
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
